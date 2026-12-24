@@ -58,9 +58,10 @@ class MailerUrlOptionsTest < ActiveSupport::TestCase
   # mailer does, so they fail if Rails stops reading them the same way.
   test "links built with the options use the scheme they set" do
     with_env_overrides(APP_DOMAIN: "sure.example.com", APP_PROTOCOL: nil) do
-      assert_equal "https://sure.example.com/password_reset/edit?token=abc",
+      query = URI.encode_www_form(token: "abc")
+      assert_equal "https://sure.example.com/password_reset/edit?#{query}",
         url_helpers.edit_password_reset_url(MailerUrlOptions.build(SslConfig.new(false, true)).merge(token: "abc"))
-      assert_equal "http://sure.example.com/password_reset/edit?token=abc",
+      assert_equal "http://sure.example.com/password_reset/edit?#{query}",
         url_helpers.edit_password_reset_url(MailerUrlOptions.build(NO_SSL).merge(token: "abc"))
     end
   end

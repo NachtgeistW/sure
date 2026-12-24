@@ -103,6 +103,14 @@ class Provider::SecurityCapabilityTest < ActiveSupport::TestCase
       provider.stubs(:resolve_instrument).returns(secid: "SBER", engine: "stock", market: "shares", board: "TQBR", currency: "RUB", name: "Sberbank", kind: "stock")
       [ provider, [ answer(provider, symbol: "SBER", mic: "MISX") ] ]
     },
+    "Provider::SinaFinance" => -> {
+      provider = Provider::SinaFinance.new
+      provider.stubs(:throttle_request)
+      provider.stubs(:client).returns(client = mock)
+      quote = 'var hq_str_sh600000="浦发银行,10.00,9.90,10.20";'
+      client.stubs(:get).returns(stub(body: quote.encode(Encoding::GBK).b))
+      [ provider, [ answer(provider, symbol: "600000", mic: "XSHG") ] ]
+    },
     "Provider::Tiingo" => -> {
       provider = Provider::Tiingo.new("test_api_key")
       provider.stubs(:throttle_request)
